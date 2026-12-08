@@ -89,8 +89,27 @@ Generate API keys in the [Verfi dashboard](https://app.verfi.io) under Integrati
 
 MIT
 
+## REST API & TypeScript SDK Quick Reference
+
+Direct REST does not require MCP installation. You can also install the zero-dependency TypeScript SDK (`npm install @verfi/sdk`) for browser `window.Verfi` types and a typed server client.
+
+- **Production base URL:** `https://api.verfi.io/tenant/v1`
+- **Staging base URL:** `https://api.staging.verfi.io/api/tenant/v1`
+- **Auth header:** `Authorization: Bearer sk_...` (server-side only; use `pk_...` for the browser SDK)
+- **OpenAPI spec:** `https://api.verfi.io/.well-known/openapi.json`
+
+| Method & Path | Scope | Purpose |
+|---|---|---|
+| `POST /sessions/{verfiID}/claim` | `sessions:claim` | Single-call claim & verification with opt-in gates (`requirePII`, `requireClaimMode`, `requireRecording`, `requireVerticals`, `requireVerifiedScore`, `minQualityScore`, `requireDisclosedEntity`, `rejectPartnerLinks`) and `Idempotency-Key` header |
+| `GET /sessions/{verfiID}/proof` | `sessions:proof` | Machine-readable proof JSON (`data`) plus a 24-hour tokenized shareable `data.proof_url` for web sessions |
+| `GET /sessions/{verfiID}` | `sessions:search` | Optional diagnostic lookup with `?email=<SHA256_HEX>&phone=<SHA256_HEX>` (exact SDK-captured UTF-8 string, no normalization) |
+| `GET /sessions/{verfiID}/claim-status` | `sessions:search` | Read-only claim mode, availability, and recording validity check |
+| `GET /sessions` | `sessions:claim` | Paginated list of claimed (`status=claimed`) or released (`status=unclaimed`) sessions |
+| `PUT /sessions/{verfiID}/expiration` | `sessions:expiration` | Update claimed session retention (3-year default, up to 5 years) |
+| `POST /sessions/{verfiID}/unclaim` | `sessions:unclaim` | Release this tenant's active claim |
+
 ## Building a lead-router integration
 
-Start at https://verfi.io/docs/agent-plugin or read the [web-session integration contract](https://verfi.io/docs/agent-integration.md). Direct REST does not require MCP installation.
+Start at https://verfi.io/docs/integration-guide (SDK + API) or https://verfi.io/docs/agent-plugin, or read the [web-session integration contract](https://verfi.io/docs/agent-integration.md).
 
-Updated source adds `verfi_get_claim_status` (`sessions:search`) and claim options `requireRecording`, `requireVerticals`, `requireVerifiedScore`, `minQualityScore`, `requirePII`, `emailHash`, `phoneHash`, `requireClaimMode`, and `idempotencyKey`. These require the updated server, not just new skill files. Inspect `tools/list`; use REST or `npm install && npm run build` followed by `node /absolute/path/dist/index.js` until the updated npm package is released/installed. Required PII can be enforced in the claim using `requirePII` with corresponding exact-capture hashes; `verfi_search_session` remains optional diagnostics. Verify the selected API OpenAPI supports the new fields before enabling them. Version 0.3.0 is the source release for these fields; repository changes do not establish npm publication. Proof summaries do not perform a combined acceptance decision; when `verfi_verify_consent` checks hashes it also needs `sessions:search`.
+`@verfi/mcp-server` `0.3.x` exposes `verfi_get_claim_status` (`sessions:search`) and `verfi_claim_session` options `requireRecording`, `requireVerticals`, `requireVerifiedScore`, `minQualityScore`, `requirePII`, `emailHash`, `phoneHash`, `requireClaimMode`, and `idempotencyKey`. Required PII can be enforced atomically inside `POST /sessions/{verfiID}/claim` using `requirePII` with corresponding exact-capture hashes; `verfi_search_session` remains optional diagnostics. Verify the selected environment's live OpenAPI spec supports `requirePII` and `requireClaimMode` before enabling them, as older API deployments ignore unknown fields. Proof summaries do not perform a combined acceptance decision; when `verfi_verify_consent` checks hashes it also needs `sessions:search`.
