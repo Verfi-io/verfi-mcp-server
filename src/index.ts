@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
@@ -33,9 +35,17 @@ function textResult(data: unknown) {
 
 // --- Server ---
 
+const PKG_VERSION: string = (() => {
+  try {
+    return JSON.parse(readFileSync(resolve(__dirname, "../package.json"), "utf8")).version || "0.3.1";
+  } catch {
+    return "0.3.1";
+  }
+})();
+
 const server = new McpServer({
   name: "verfi",
-  version: "0.3.0",
+  version: PKG_VERSION,
 });
 
 // --- Tools ---
