@@ -1,0 +1,46 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.verfi/mcp-server",
+  "title": "Verfi",
+  "description": "Consent verification, lead session claims, quality scoring, and proof links for AI agents.",
+  "websiteUrl": "https://verfi.io/docs/agent-plugin",
+  "icons": [
+    {
+      "src": "https://verfi.io/favicon.png",
+      "mimeType": "image/png"
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/Verfi-io/verfi-mcp-server",
+    "source": "github"
+  },
+  "version": "0.3.2",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@verfi/mcp-server",
+      "version": "0.3.2",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "VERFI_API_KEY",
+          "description": "Verfi secret API key (sk_...) from your Verfi dashboard.",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "VERFI_API_URL",
+          "description": "Optional override for the Verfi Tenant API base URL (defaults to production).",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "https://api.verfi.io/tenant/v1",
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}

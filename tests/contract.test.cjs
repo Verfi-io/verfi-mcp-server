@@ -60,3 +60,13 @@ test('compiled MCP preserves buyer gates, false/zero, hashes, idempotency and er
     await new Promise(resolve => api.close(resolve));
   }
 });
+
+test('server.json and package.json stay aligned for official MCP Registry publishing', () => {
+  const pkg = require('../package.json');
+  const server = require('../server.json');
+  assert.equal(pkg.mcpName, server.name);
+  assert.equal(pkg.version, server.version);
+  assert.equal(server.packages[0].registryType, 'npm');
+  assert.equal(server.packages[0].identifier, pkg.name);
+  assert.equal(server.packages[0].version, pkg.version);
+});
