@@ -59,7 +59,7 @@ jobs:
           # or granular/automation token auth when NPM_TOKEN is configured.
           if [ -z "${NODE_AUTH_TOKEN}" ]; then
             unset NODE_AUTH_TOKEN
-            npm install -g npm@latest
+            npm install -g npm@11.21.3
           fi
           npm publish --access public --provenance
 
