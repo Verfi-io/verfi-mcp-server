@@ -62,9 +62,12 @@ test('compiled MCP preserves buyer gates, false/zero, hashes, idempotency and er
     const cipaSdk = await client.callTool({ name: 'verfi_add_sdk', arguments: { publicKey: 'pk_fixture', autoStart: false, maskInputs: true } });
     const cipaPayload = JSON.parse(cipaSdk.content[0].text);
     assert.match(cipaPayload.snippet, /<script id="verfi-sdk" async src="https:\/\/sdk\.verfi\.io\/v2\/index\.js\?field=verfiProof&apiKey=pk_fixture&verticals=auto_insurance&autoStart=false&maskInputs=true"><\/script>/);
+    assert.match(cipaPayload.deferred_start_snippet, /Replace myCmp with your site's CMP/);
+    assert.match(cipaPayload.deferred_start_snippet, /myCmp\.getConsent\?\.\(\)\.sessionRecording/);
     assert.match(cipaPayload.deferred_start_snippet, /addEventListener\("load", syncVerfiRecording\)/);
     assert.match(cipaPayload.deferred_start_snippet, /window\.Verfi\?\.start\(\)/);
     assert.match(cipaPayload.deferred_start_snippet, /window\.Verfi\?\.stopRecording\(\)/);
+    assert.match(cipaPayload.deferred_start_snippet, /\n  syncVerfiRecording\(\);\n<\/script>/);
   } finally {
     await client.close();
     await new Promise(resolve => api.close(resolve));

@@ -256,7 +256,8 @@ server.tool(
     const snippet = `<script${scriptIdAttr} async src="https://sdk.verfi.io/v2/index.js?field=verfiProof&apiKey=${encodeURIComponent(key)}&verticals=auto_insurance${extraParams}"></script>`;
     const deferredStartSnippet = deferStart
       ? `<script>
-  let recordingConsented = false;
+  // Replace myCmp with your site's CMP or consent notice API
+  let recordingConsented = Boolean(myCmp.getConsent?.().sessionRecording);
   function syncVerfiRecording() {
     if (recordingConsented) window.Verfi?.start();
     else window.Verfi?.stopRecording();
@@ -266,6 +267,7 @@ server.tool(
     recordingConsented = Boolean(sessionRecording);
     syncVerfiRecording();
   });
+  syncVerfiRecording();
 </script>`
       : undefined;
     const instructions = {
