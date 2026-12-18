@@ -13,6 +13,8 @@ jobs:
         node: [18, 22]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
@@ -20,3 +22,14 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm pack --dry-run
+      - name: Remind to bump package version when runtime or plugin changes
+        if: github.event_name == 'pull_request' && matrix.node == 22
+        run: |
+          BASE_REF="origin/${GITHUB_BASE_REF:-main}"
+          if git diff --name-only "${BASE_REF}...HEAD" -- src/ plugin/ | grep -q .; then
+            BASE_VER="$(git show "${BASE_REF}:package.json" | node -e "console.log(JSON.parse(require('fs').readFileSync(0,'utf8')).version)")"
+            HEAD_VER="$(node -p "require('./package.json').version")"
+            if [ "${BASE_VER}" = "${HEAD_VER}" ]; then
+              echo "::warning::src/ or plugin/ changed without bumping package.json (${HEAD_VER}). Bump package.json, package-lock.json, and server.json (plus plugin/plugin.json for skill updates) if you want publish.yml to release a new npm & MCP Registry version on merge."
+            fi
+          fi

@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "verfi",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "TCPA consent verification for lead generation. Verify lead consent, pull machine-readable proof, and manage consent sessions via the Verfi API.",
   "author": {
     "name": "Verfi",
