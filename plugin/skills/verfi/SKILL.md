@@ -51,7 +51,7 @@ curl -X POST -H "Authorization: Bearer sk_YOUR_SECRET_KEY" \
   https://api.verfi.io/tenant/v1/sessions/VF-a1b2c3d4/claim
 ```
 
-Starts 3-year retention. Unclaimed sessions expire in 72 hours.
+Starts 3-year retention. Unclaimed web sessions expire after 30 days.
 
 ## Authentication
 
@@ -88,10 +88,10 @@ Full API reference: see [references/api-reference.md](references/api-reference.m
 
 ### Publisher: Add Consent Capture to a Form
 
-1. Get a public API key from the Verfi dashboard
-2. Add the SDK script tag to the page (before `</body>`)
-3. The SDK auto-records sessions — no form modifications needed
-4. Each form submission creates a session with a unique Verfi ID
+1. Get a public API key from the Verfi dashboard (SDK Setup also provides interactive toggles for `autoStart=false` and `maskInputs=true`)
+2. Disclose session recording before capture starts; for notice-gated or CMP flows (e.g. California CIPA), pass `autoStart=false` and start capture via `window.Verfi.start()` after consent (see [references/sdk-reference.md](references/sdk-reference.md) and https://verfi.io/docs/integration-guide#recording-disclosure)
+3. Add the SDK script tag to the page (before `</body>`), optionally redacting sensitive fields with `data-verfi-mask` or all typed inputs with `maskInputs=true`
+4. Each form submission creates a session with a unique Verfi ID (if stopping recording manually after submit, always `await window.Verfi.save()` before `window.Verfi.stopRecording()`)
 5. Pass the Verfi ID alongside the lead data to buyers
 
 ### Buyer: Verify and Claim a Lead

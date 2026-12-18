@@ -54,7 +54,20 @@ test('compiled MCP preserves buyer gates, false/zero, hashes, idempotency and er
     await client.callTool({ name: 'verfi_search_session', arguments: { verfiID: args.verfiID, email: hash } });
     assert.equal(requests.at(-1).url, `/tenant/v1/sessions/${args.verfiID}?email=${hash}`);
     const sdk = await client.callTool({ name: 'verfi_add_sdk', arguments: { publicKey: 'pk_fixture' } });
-    assert.match(JSON.parse(sdk.content[0].text).snippet, /v2\/index.js\?field=verfiProof&apiKey=pk_fixture&verticals=auto_insurance/);
+    const defaultSdk = JSON.parse(sdk.content[0].text);
+    assert.match(defaultSdk.snippet, /v2\/index.js\?field=verfiProof&apiKey=pk_fixture&verticals=auto_insurance/);
+    assert.equal(defaultSdk.deferred_start_snippet, undefined);
+    assert.equal(defaultSdk.recording_disclosure_url, 'https://verfi.io/docs/integration-guide#recording-disclosure');
+
+    const cipaSdk = await client.callTool({ name: 'verfi_add_sdk', arguments: { publicKey: 'pk_fixture', autoStart: false, maskInputs: true } });
+    const cipaPayload = JSON.parse(cipaSdk.content[0].text);
+    assert.match(cipaPayload.snippet, /<script id="verfi-sdk" async src="https:\/\/sdk\.verfi\.io\/v2\/index\.js\?field=verfiProof&apiKey=pk_fixture&verticals=auto_insurance&autoStart=false&maskInputs=true"><\/script>/);
+    assert.match(cipaPayload.deferred_start_snippet, /Replace myCmp with your site's CMP/);
+    assert.match(cipaPayload.deferred_start_snippet, /myCmp\.getConsent\?\.\(\)\.sessionRecording/);
+    assert.match(cipaPayload.deferred_start_snippet, /addEventListener\("load", syncVerfiRecording\)/);
+    assert.match(cipaPayload.deferred_start_snippet, /window\.Verfi\?\.start\(\)/);
+    assert.match(cipaPayload.deferred_start_snippet, /window\.Verfi\?\.stopRecording\(\)/);
+    assert.match(cipaPayload.deferred_start_snippet, /\n  syncVerfiRecording\(\);\n<\/script>/);
   } finally {
     await client.close();
     await new Promise(resolve => api.close(resolve));

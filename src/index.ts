@@ -232,28 +232,68 @@ server.tool(
 
 server.tool(
   "verfi_add_sdk",
-  "Get the Verfi SDK integration snippet and setup instructions for capturing consent on a web form.",
+  "Get the Verfi SDK integration snippet and setup instructions for capturing consent on a web form, including optional CIPA deferred-start (autoStart=false) and replay input-masking (maskInputs=true) controls.",
   {
     publicKey: z
       .string()
       .optional()
       .describe("Your Verfi public API key (pk_). If not provided, returns generic instructions."),
+    autoStart: z
+      .boolean()
+      .optional()
+      .describe("Set false to append autoStart=false so recording waits for window.Verfi.start() after pre-recording notice or CMP consent."),
+    maskInputs: z
+      .boolean()
+      .optional()
+      .describe("Set true to append maskInputs=true so all typed inputs are masked in replays while preserving SHA-256 contact verification."),
   },
-  async ({ publicKey }) => {
+  async ({ publicKey, autoStart, maskInputs }) => {
     const key = publicKey || "pk_YOUR_PUBLIC_KEY";
-    const snippet = `<script async src="https://sdk.verfi.io/v2/index.js?field=verfiProof&apiKey=${encodeURIComponent(key)}&verticals=auto_insurance"></script>`;
+    const deferStart = autoStart === false;
+    const maskAllInputs = maskInputs === true;
+    const extraParams = `${deferStart ? "&autoStart=false" : ""}${maskAllInputs ? "&maskInputs=true" : ""}`;
+    const scriptIdAttr = deferStart ? ' id="verfi-sdk"' : "";
+    const snippet = `<script${scriptIdAttr} async src="https://sdk.verfi.io/v2/index.js?field=verfiProof&apiKey=${encodeURIComponent(key)}&verticals=auto_insurance${extraParams}"></script>`;
+    const deferredStartSnippet = deferStart
+      ? `<script>
+  // Replace myCmp with your site's CMP or consent notice API
+  let recordingConsented = Boolean(myCmp.getConsent?.().sessionRecording);
+  function syncVerfiRecording() {
+    if (recordingConsented) window.Verfi?.start();
+    else window.Verfi?.stopRecording();
+  }
+  document.getElementById("verfi-sdk")?.addEventListener("load", syncVerfiRecording);
+  myCmp.onConsentChange(({ sessionRecording }) => {
+    recordingConsented = Boolean(sessionRecording);
+    syncVerfiRecording();
+  });
+  syncVerfiRecording();
+</script>`
+      : undefined;
     const instructions = {
       snippet,
+      ...(deferredStartSnippet ? { deferred_start_snippet: deferredStartSnippet } : {}),
       setup_steps: [
-        "1. Add the script tag to your HTML page, before the closing </body> tag",
-        "2. The SDK auto-detects forms and begins recording consent sessions",
-        "3. Each form submission generates a unique Verfi ID (VF-xxxxxxxx)",
-        "4. Set the correct vertical for the lander; pass the populated verfiProof field to the buyer",
-        "5. Follow https://verfi.io/docs/agent-plugin for PII validation, gated claims and retries",
+        "1. Disclose session recording before capture starts (see https://verfi.io/docs/integration-guide#recording-disclosure)",
+        "2. Add the script tag to your HTML page, before the closing </body> tag",
+        deferStart
+          ? "3. Call window.Verfi.start() once your notice or CMP grants consent (attach a load listener on #verfi-sdk for early consent), and call window.Verfi.stopRecording() on withdrawal"
+          : "3. The SDK auto-detects forms and begins recording consent sessions",
+        "4. Each form submission generates a unique Verfi ID (VF-xxxxxxxx); if calling stopRecording() after submit, always await window.Verfi.save() first",
+        "5. Set the correct vertical for the lander; pass the populated verfiProof field to the buyer",
+        "6. Follow https://verfi.io/docs/agent-plugin for PII validation, gated claims and retries",
       ],
+      privacy_controls: {
+        deferred_start: "Pass autoStart=false on the script URL (zero network calls or capture until window.Verfi.start()).",
+        per_field_masking: 'Add data-verfi-mask to sensitive inputs or containers (data-verfi-mask="false" opts a child out of an enclosing data-verfi-mask container, not page-wide maskInputs=true).',
+        page_wide_input_masking: "Pass maskInputs=true on the script URL to mask all typed inputs in replays while preserving SHA-256 contact verification.",
+        element_exclusion: 'Add class="verfi-private" to omit elements from the replay snapshot.',
+        save_before_stop: "Always await window.Verfi.save() before window.Verfi.stopRecording() because stopRecording() halts capture and blocks further uploads.",
+      },
       api_key_note:
         "You need two API keys: a public key (pk_) for the SDK and a secret key (sk_) for the tenant API. Generate both in the Verfi dashboard under Integration > API Keys.",
       docs_url: "https://verfi.io/docs/agent-plugin",
+      recording_disclosure_url: "https://verfi.io/docs/integration-guide#recording-disclosure",
     };
     return textResult(instructions);
   }
