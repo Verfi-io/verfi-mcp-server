@@ -36,11 +36,12 @@ export VERFI_API_KEY=sk_you…here
 Generate keys in the [Verfi dashboard](https://app.verfi.io) under Integration > API Keys.
 Key scopes determine which tools are available (`sessions:proof`, `sessions:claim`, etc.).
 
-## Remote transport (optional)
+## Remote transport (hosted)
 
-The stdio config runs the published npm package locally. For a hosted deployment,
-swap the `verfi` entry in `mcp.json` for a `streamable-http` server pointing at
-your Verfi MCP endpoint. Do not embed secrets in headers — authorization is
+The stdio config runs the published npm package locally. Verfi also hosts a
+managed Streamable HTTP MCP server at `https://mcp.verfi.io/mcp` with OAuth 2.1
+authentication (used by the ChatGPT / Codex Plugin Directory package in
+`../openai-plugin/`). Do not embed secrets in headers — authorization is
 client-managed per the spec.
 
 ## Spec conformance

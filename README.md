@@ -18,7 +18,22 @@ MCP server for [Verfi](https://verfi.io) — TCPA consent verification tools for
 
 ## Setup
 
-### Claude Desktop
+### Hosted Remote MCP (ChatGPT, Codex, and OAuth 2.1 Clients)
+
+Connect directly to Verfi's hosted Streamable HTTP MCP server with OAuth 2.1 (CIMD + DCR + PKCE):
+
+```json
+{
+  "mcpServers": {
+    "verfi": {
+      "type": "http",
+      "url": "https://mcp.verfi.io/mcp"
+    }
+  }
+}
+```
+
+### Claude Desktop (Local Stdio)
 
 Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
 
@@ -59,9 +74,11 @@ Add to your MCP config:
 | `VERFI_API_KEY` | Yes | Your Verfi secret API key (`sk_...`) |
 | `VERFI_API_URL` | No | API base URL (defaults to `https://api.verfi.io/tenant/v1`) |
 
-## Agent Plugin
+## Agent Plugin & OpenAI Plugin Directory
 
-This repo also ships a portable [Agent Plugins](https://agent-plugins.org/) v1.0.0 package in [`plugin/`](./plugin) that bundles this MCP server together with the Verfi consent-verification skill. Compatible clients (Cursor, Claude, OpenAI, etc.) can discover and load both from one directory. See [`plugin/README.md`](./plugin/README.md).
+This repo ships:
+- A portable [Agent Plugins](https://agent-plugins.org/) v1.0.0 package in [`plugin/`](./plugin) bundling the Verfi consent-verification skill and local stdio MCP server. See [`plugin/README.md`](./plugin/README.md).
+- An OpenAI ChatGPT / Codex Plugin Directory package in [`openai-plugin/`](./openai-plugin) targeting `https://mcp.verfi.io/mcp` (OAuth 2.1). Build the submission archive with `npm run build:openai-plugin` (outputs `build/verfi-openai-plugin.zip`).
 
 ## Quick Start
 
@@ -112,4 +129,4 @@ Direct REST does not require MCP installation. You can also install the zero-dep
 
 Start at https://verfi.io/docs/integration-guide (SDK + API) or https://verfi.io/docs/agent-plugin, or read the [web-session integration contract](https://verfi.io/docs/agent-integration.md).
 
-`@verfi/mcp-server` `0.3.x` exposes `verfi_get_claim_status` (`sessions:search`) and `verfi_claim_session` options `requireRecording`, `requireVerticals`, `requireVerifiedScore`, `minQualityScore`, `requirePII`, `emailHash`, `phoneHash`, `requireClaimMode`, and `idempotencyKey`. Required PII can be enforced atomically inside `POST /sessions/{verfiID}/claim` using `requirePII` with corresponding exact-capture hashes; `verfi_search_session` remains optional diagnostics. Verify the selected environment's live OpenAPI spec supports `requirePII` and `requireClaimMode` before enabling them, as older API deployments ignore unknown fields. Proof summaries do not perform a combined acceptance decision; when `verfi_verify_consent` checks hashes it also needs `sessions:search`.
+`@verfi/mcp-server` `0.4.x` exposes `verfi_get_claim_status` (`sessions:search`), OpenAI/MCP tool safety annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`), native Instant Form preservation in `verfi_verify_consent`, and `verfi_claim_session` options `requireRecording`, `requireVerticals`, `requireVerifiedScore`, `minQualityScore`, `requirePII`, `emailHash`, `phoneHash`, `requireClaimMode`, `requireDisclosedEntity`, `rejectPartnerLinks`, and `idempotencyKey`. Required PII can be enforced atomically inside `POST /sessions/{verfiID}/claim` using `requirePII` with corresponding exact-capture hashes; `verfi_search_session` remains optional diagnostics. Verify the selected environment's live OpenAPI spec supports `requirePII` and `requireClaimMode` before enabling them, as older API deployments ignore unknown fields. Proof summaries do not perform a combined acceptance decision; when `verfi_verify_consent` checks hashes it also needs `sessions:search`.

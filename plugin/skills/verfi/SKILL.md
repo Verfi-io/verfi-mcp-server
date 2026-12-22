@@ -51,7 +51,7 @@ curl -X POST -H "Authorization: Bearer sk_YOUR_SECRET_KEY" \
   https://api.verfi.io/tenant/v1/sessions/VF-a1b2c3d4/claim
 ```
 
-Starts 3-year retention. Unclaimed web sessions expire after 30 days.
+Starts claimed retention (3-year default, up to 5 years within account and Vault storage limits; Vault storage is billed separately). Unclaimed web sessions follow Verfi's current unclaimed retention policy—check the session's returned `expirationDate`.
 
 ## Authentication
 
@@ -78,8 +78,8 @@ All endpoints require `Authorization: Bearer sk_...` header.
 | GET | `/sessions/{verfiID}` | `sessions:search` | Look up session, verify PII hashes |
 | GET | `/sessions/{verfiID}/claim-status` | `sessions:search` | Read availability and recording validity; not a reservation |
 | GET | `/sessions/{verfiID}/proof` | `sessions:proof` | Machine-readable proof data |
-| POST | `/sessions/{verfiID}/claim` | `sessions:claim` | Claim session (3-year retention) |
-| POST | `/sessions/{verfiID}/unclaim` | `sessions:unclaim` | Release session (30-day retention) |
+| POST | `/sessions/{verfiID}/claim` | `sessions:claim` | Claim session (3-year default retention; Vault storage billed separately) |
+| POST | `/sessions/{verfiID}/unclaim` | `sessions:unclaim` | Release active claim (ends claimed retention and stops future Vault billing) |
 | PUT | `/sessions/{verfiID}/expiration` | `sessions:expiration` | Update expiration date |
 
 Full API reference: see [references/api-reference.md](references/api-reference.md)
@@ -120,7 +120,22 @@ Full API reference: see [references/api-reference.md](references/api-reference.m
 
 ## MCP Server
 
-For MCP-compatible agents (Claude Desktop, Cursor, Windsurf):
+### Hosted Remote MCP (ChatGPT, Codex, and OAuth 2.1 Clients)
+
+Connect directly to Verfi's hosted Streamable HTTP MCP server with OAuth 2.1:
+
+```json
+{
+  "mcpServers": {
+    "verfi": {
+      "type": "http",
+      "url": "https://mcp.verfi.io/mcp"
+    }
+  }
+}
+```
+
+### Local Stdio MCP (Claude Desktop, Cursor, Windsurf)
 
 ```json
 {
