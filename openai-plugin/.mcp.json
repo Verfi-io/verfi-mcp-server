@@ -1,12 +1,28 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
     "verfi": {
-      "type": "http",
+      "type": "streamable-http",
       "url": "https://mcp.verfi.io/mcp",
       "extensions": {
         "com.openai": {
           "auth": {
-            "type": "oauth"
+            "type": "oauth",
+            "authorizationServerBase": "https://clerk.verfi.io",
+            "authorizationUrl": "https://clerk.verfi.io/oauth/authorize",
+            "tokenUrl": "https://clerk.verfi.io/oauth/token",
+            "registrationUrl": "https://clerk.verfi.io/oauth/register",
+            "resource": "https://mcp.verfi.io/mcp",
+            "baseScopes": [
+              "sessions:search",
+              "sessions:proof",
+              "sessions:claim",
+              "sessions:unclaim",
+              "sessions:expiration"
+            ],
+            "client": {
+              "mode": "dcr"
+            }
           }
         }
       }
