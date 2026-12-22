@@ -45,8 +45,28 @@ const mcp = JSON.parse(readFileSync(join(stageDir, ".mcp.json"), "utf8"));
 if (manifest.name !== "verfi" || manifest.skills !== "./skills/" || manifest.mcpServers !== "./.mcp.json") {
   throw new Error("Invalid .codex-plugin/plugin.json root fields");
 }
-if (mcp.mcpServers?.verfi?.type !== "http" || mcp.mcpServers?.verfi?.url !== "https://mcp.verfi.io/mcp") {
+if (!manifest.interface?.shortDescription || manifest.interface.shortDescription.length > 30) {
+  throw new Error("interface.shortDescription must be 30 characters or fewer");
+}
+if (!manifest.interface?.supportURL?.startsWith("https://")) {
+  throw new Error("interface.supportURL must be an HTTPS URL");
+}
+if ("$schema" in mcp) {
+  throw new Error(".mcp.json must not include top-level $schema for OpenAI Plugin Directory");
+}
+const verfiServer = mcp.mcpServers?.verfi;
+const openAiAuth = verfiServer?.extensions?.["com.openai"]?.auth;
+if (verfiServer?.type !== "streamable-http" || verfiServer?.url !== "https://mcp.verfi.io/mcp") {
   throw new Error("Invalid .mcp.json remote MCP endpoint");
+}
+if (
+  openAiAuth?.type !== "oauth" ||
+  !openAiAuth?.authorizationUrl?.startsWith("https://") ||
+  !openAiAuth?.tokenUrl?.startsWith("https://") ||
+  !openAiAuth?.client?.mode ||
+  (openAiAuth.client.mode === "dcr" && !openAiAuth?.registrationUrl?.startsWith("https://"))
+) {
+  throw new Error("Incomplete OpenAI OAuth configuration in .mcp.json");
 }
 if (!existsSync(join(stageDir, "skills", "verfi", "SKILL.md"))) {
   throw new Error("Missing skills/verfi/SKILL.md in staged OpenAI plugin");
