@@ -1,0 +1,46 @@
+{
+  "name": "verfi",
+  "version": "1.2.0",
+  "description": "TCPA consent verification for lead generation. Verify lead consent, pull machine-readable proof, and manage consent sessions via Verfi.",
+  "author": {
+    "name": "Verfi",
+    "email": "support@verfi.io",
+    "url": "https://verfi.io"
+  },
+  "homepage": "https://verfi.io/docs/agent-plugin",
+  "repository": "https://github.com/Verfi-io/verfi-mcp-server",
+  "license": "MIT",
+  "keywords": [
+    "verfi",
+    "consent",
+    "tcpa",
+    "lead-gen",
+    "compliance",
+    "verification"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Verfi",
+    "shortDescription": "Verify lead consent, inspect disclosure proof, and manage Verfi consent sessions.",
+    "longDescription": "Verfi captures verifiable proof of consumer consent for web forms and native lead forms. Connect your Verfi account via OAuth to verify lead consent before outreach, inspect machine-readable proof and disclosure checks for disputes, check claim availability, claim or release sessions with buyer gates, manage retention, and generate SDK installation snippets.",
+    "developerName": "Verfi",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://verfi.io",
+    "privacyPolicyURL": "https://verfi.io/privacy",
+    "termsOfServiceURL": "https://verfi.io/terms",
+    "defaultPrompt": [
+      "Verify TCPA consent for lead session VF-a1b2c3d4",
+      "List my recently claimed Verfi consent sessions",
+      "Generate a Verfi SDK v2 snippet with CIPA deferred recording"
+    ],
+    "brandColor": "#0F172A",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  }
+}

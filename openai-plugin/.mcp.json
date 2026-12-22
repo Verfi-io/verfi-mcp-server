@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "verfi": {
+      "type": "http",
+      "url": "https://mcp.verfi.io/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth"
+          }
+        }
+      }
+    }
+  }
+}
