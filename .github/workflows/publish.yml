@@ -22,7 +22,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          registry-url: https://registry.npmjs.org
           cache: npm
 
       - name: Check npm version state
@@ -57,11 +56,17 @@ jobs:
           set -euo pipefail
           # Supports npm Trusted Publishing (OIDC via id-token: write) when NPM_TOKEN is unset,
           # or granular/automation token auth when NPM_TOKEN is configured.
-          if [ -z "${NODE_AUTH_TOKEN}" ]; then
-            unset NODE_AUTH_TOKEN
+          if [ -n "${NODE_AUTH_TOKEN}" ]; then
+            NPMRC_PATH="$(mktemp)"
+            trap 'rm -f "${NPMRC_PATH}"' EXIT
+            chmod 600 "${NPMRC_PATH}"
+            printf '//registry.npmjs.org/:_authToken=%s\n' "${NODE_AUTH_TOKEN}" > "${NPMRC_PATH}"
+            export NPM_CONFIG_USERCONFIG="${NPMRC_PATH}"
+          else
+            unset NODE_AUTH_TOKEN NPM_CONFIG_USERCONFIG
             npm install -g npm@11.21.3
           fi
-          npm publish --access public --provenance
+          npm publish --access public --provenance --registry https://registry.npmjs.org
 
       - name: Publish to official MCP Registry (when MCP_REGISTRY_PRIVATE_KEY is set)
         env:
