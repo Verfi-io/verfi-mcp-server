@@ -6,7 +6,7 @@
   "homepage": "https://verfi.io/docs/agent-plugin",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Verfi-io/verfi-mcp-server.git"
+    "url": "git+https://github.com/Verfi-io/verfi-mcp-server.git"
   },
   "bugs": {
     "url": "https://github.com/Verfi-io/verfi-mcp-server/issues"
