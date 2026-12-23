@@ -23,11 +23,24 @@ Verfi's managed Streamable HTTP MCP server runs at **`https://mcp.verfi.io/mcp`*
 ### Hosted Remote MCP (`https://mcp.verfi.io/mcp`, OAuth 2.1)
 
 - **ChatGPT & Claude Desktop (Connectors UI):** Add Verfi from the plugin/connector directory or configure the remote MCP server URL `https://mcp.verfi.io/mcp`.
-- **Claude Code, Cursor, Windsurf, VS Code (JSON):**
+- **Claude Code, Cursor, Windsurf (JSON):**
 
 ```json
 {
   "mcpServers": {
+    "verfi": {
+      "type": "http",
+      "url": "https://mcp.verfi.io/mcp"
+    }
+  }
+}
+```
+
+- **VS Code (`.vscode/mcp.json`):**
+
+```json
+{
+  "servers": {
     "verfi": {
       "type": "http",
       "url": "https://mcp.verfi.io/mcp"

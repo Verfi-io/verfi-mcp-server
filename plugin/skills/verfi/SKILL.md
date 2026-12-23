@@ -125,11 +125,24 @@ Full API reference: see [references/api-reference.md](references/api-reference.m
 Connect directly to Verfi's hosted Streamable HTTP MCP server (`https://mcp.verfi.io/mcp`, OAuth 2.1):
 
 - **ChatGPT / Claude Desktop (Connectors UI):** Add remote MCP URL `https://mcp.verfi.io/mcp` in Plugins / Connectors settings.
-- **Claude Code, Cursor, Windsurf, VS Code (JSON):**
+- **Claude Code, Cursor, Windsurf (JSON):**
 
 ```json
 {
   "mcpServers": {
+    "verfi": {
+      "type": "http",
+      "url": "https://mcp.verfi.io/mcp"
+    }
+  }
+}
+```
+
+- **VS Code (`.vscode/mcp.json`):**
+
+```json
+{
+  "servers": {
     "verfi": {
       "type": "http",
       "url": "https://mcp.verfi.io/mcp"
