@@ -53,7 +53,7 @@
               "description": "Verify TCPA consent, DOM disclosure verification, and PII hash binding for a claimed lead session.",
               "prompt": "Verify TCPA consent for Verfi session VF-85039f36 and check whether the email hash f1fb8ab5af0a4823bd364a7bfd67c42675aaf500bccbdc658a47072ecca76c20 matches the recorded lead.",
               "tools_triggered": "verfi_verify_consent",
-              "expected_behavior": "Calls verfi_verify_consent for VF-85039f36 with the SHA-256 email hash and reports consent_valid: true, one_to_one_consent: true, disclosure_verified_against_dom: true, pii_binding.email_match: true, and the session expiration date."
+              "expected_behavior": "Calls verfi_verify_consent for VF-85039f36 with the SHA-256 email hash and reports the live verification breakdown: email hash match (true), one-to-one disclosure verified against DOM (true), tampering detected (false), and flags that no consent checkbox click interaction was recorded on this synthetic demo session."
             },
             {
               "description": "List claimed consent sessions for the connected account and retrieve full machine-readable proof and shareable proof link.",
