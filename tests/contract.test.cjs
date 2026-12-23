@@ -142,7 +142,7 @@ test('compiled MCP preserves buyer gates, annotations, native proof, hashes, ide
           },
         };
       }
-      if (req.url.startsWith('/tenant/v1/sessions/VF-web00001?')) {
+      if (req.url === '/tenant/v1/sessions/VF-web00001' || req.url.startsWith('/tenant/v1/sessions/VF-web00001?')) {
         return {
           status: 200,
           body: {
@@ -154,12 +154,41 @@ test('compiled MCP preserves buyer gates, annotations, native proof, hashes, ide
           },
         };
       }
+      if (req.url === '/tenant/v1/sessions/VF-proofonly/proof') {
+        return {
+          status: 200,
+          body: {
+            success: true,
+            data: {
+              status: 'claimed',
+              proof_url: 'https://proof.verfi.io/p/tok2',
+              consent: { given: true, tcpa_compliant: true, one_to_one: true },
+              verification: { tamper_detected: false },
+            },
+          },
+        };
+      }
+      if (req.url === '/tenant/v1/sessions/VF-proofonly') {
+        return { status: 403, body: { error: 'insufficient_scope' } };
+      }
       return null;
     };
     const nativeVerify = await client.callTool({ name: 'verfi_verify_consent', arguments: { verfiID: 'VF-native01' } });
     const nativeParsed = JSON.parse(nativeVerify.content[0].text);
     assert.equal(nativeParsed.evidence_type, 'native_submission');
     assert.equal(nativeParsed.native_evidence.disclosures[0].agreed, true);
+
+    const webVerifyNoPii = await client.callTool({ name: 'verfi_verify_consent', arguments: { verfiID: 'VF-web00001' } });
+    const webNoPiiParsed = JSON.parse(webVerifyNoPii.content[0].text);
+    assert.equal(webNoPiiParsed.evidence_type, 'web_session');
+    assert.equal(webNoPiiParsed.expiration_date, '2029-12-22T00:00:00.000Z');
+    assert.equal(webNoPiiParsed.pii_binding.email_match, null);
+
+    const proofOnlyVerify = await client.callTool({ name: 'verfi_verify_consent', arguments: { verfiID: 'VF-proofonly' } });
+    assert.equal(proofOnlyVerify.isError, undefined);
+    const proofOnlyParsed = JSON.parse(proofOnlyVerify.content[0].text);
+    assert.equal(proofOnlyParsed.consent_valid, true);
+    assert.equal(proofOnlyParsed.expiration_date, undefined);
 
     const webVerify = await client.callTool({ name: 'verfi_verify_consent', arguments: { verfiID: 'VF-web00001', email_hash: 'a'.repeat(64) } });
     const webParsed = JSON.parse(webVerify.content[0].text);
@@ -210,7 +239,12 @@ test('server.json, package.json, and openai-plugin manifests stay aligned', () =
   assert.equal(openaiManifest.version, plugin.version);
   assert.equal(openaiManifest.skills, './skills/');
   assert.equal(openaiManifest.mcpServers, './.mcp.json');
-  assert.equal(openaiMcp.mcpServers.verfi.type, 'http');
+  assert.equal(openaiMcp.mcpServers.verfi.type, 'streamable-http');
   assert.equal(openaiMcp.mcpServers.verfi.url, 'https://mcp.verfi.io/mcp');
-  assert.equal(openaiMcp.mcpServers.verfi.extensions['com.openai'].auth.type, 'oauth');
+  const openAiAuth = openaiMcp.mcpServers.verfi.extensions['com.openai'].auth;
+  assert.equal(openAiAuth.type, 'oauth');
+  assert.equal(openAiAuth.authorizationUrl, 'https://clerk.verfi.io/oauth/authorize');
+  assert.equal(openAiAuth.tokenUrl, 'https://clerk.verfi.io/oauth/token');
+  assert.equal(openAiAuth.registrationUrl, 'https://clerk.verfi.io/oauth/register');
+  assert.equal(openAiAuth.client.mode, 'dcr');
 });

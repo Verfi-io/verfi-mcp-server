@@ -1,7 +1,7 @@
 {
   "name": "@verfi/mcp-server",
   "mcpName": "io.verfi/mcp-server",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Verfi MCP Server — consent verification tools for AI agents",
   "homepage": "https://verfi.io/docs/agent-plugin",
   "repository": {

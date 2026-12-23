@@ -212,31 +212,43 @@ registerVerfiTool(
 
     let emailMatch: boolean | null = null;
     let phoneMatch: boolean | null = null;
-    let expirationDate: string | null = null;
+    let expirationDate: string | null =
+      typeof proof.expiration_date === "string"
+        ? proof.expiration_date
+        : typeof proof.expirationDate === "string"
+          ? proof.expirationDate
+          : null;
 
-    if (email_hash || phone_hash) {
+    const requestedPiiLookup = Boolean(email_hash || phone_hash);
+    if (requestedPiiLookup || expirationDate === null) {
       const params = new URLSearchParams();
       if (email_hash) params.set("email", email_hash);
       if (phone_hash) params.set("phone", phone_hash);
+      const qs = params.toString() ? `?${params}` : "";
       const searchResp = await apiCall(
         "GET",
-        `/sessions/${encodeURIComponent(verfiID)}?${params}`
+        `/sessions/${encodeURIComponent(verfiID)}${qs}`
       );
       if (searchResp.status >= 400) {
-        return textResult(searchResp.data, true);
-      }
-      const searchData = (
-        searchResp.data as {
-          data?: {
-            expirationDate?: string | null;
-            claim?: { expirationDate?: string | null } | null;
-            verification?: { emailMatch?: boolean | null; phoneMatch?: boolean | null };
-          };
+        if (requestedPiiLookup) {
+          return textResult(searchResp.data, true);
         }
-      )?.data;
-      emailMatch = searchData?.verification?.emailMatch ?? null;
-      phoneMatch = searchData?.verification?.phoneMatch ?? null;
-      expirationDate = searchData?.claim?.expirationDate ?? searchData?.expirationDate ?? null;
+      } else {
+        const searchData = (
+          searchResp.data as {
+            data?: {
+              expirationDate?: string | null;
+              claim?: { expirationDate?: string | null } | null;
+              verification?: { emailMatch?: boolean | null; phoneMatch?: boolean | null };
+            };
+          }
+        )?.data;
+        if (requestedPiiLookup) {
+          emailMatch = searchData?.verification?.emailMatch ?? null;
+          phoneMatch = searchData?.verification?.phoneMatch ?? null;
+        }
+        expirationDate = searchData?.claim?.expirationDate ?? searchData?.expirationDate ?? expirationDate;
+      }
     }
 
     const fieldsFilled = Array.isArray(formData.fields_filled) ? formData.fields_filled : [];
