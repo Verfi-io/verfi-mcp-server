@@ -24,13 +24,6 @@ const DESTRUCTIVE_IDEMPOTENT_ANNOTATIONS: ToolAnnotations = {
   openWorldHint: false,
 };
 
-const MUTATING_NON_DESTRUCTIVE_ANNOTATIONS: ToolAnnotations = {
-  readOnlyHint: false,
-  destructiveHint: false,
-  idempotentHint: true,
-  openWorldHint: false,
-};
-
 const disclosedEntitySchema = z
   .string()
   .transform((value) => value.replace(/\s+/g, " ").trim())
@@ -438,12 +431,12 @@ registerVerfiTool(
   "verfi_update_expiration",
   {
     description:
-      "Update the expiration date of a claimed session within your account retention and Vault storage limits (up to the API maximum from the original claim date; rate limited per session). Requires sessions:expiration.",
+      "Update the retention expiration date of a claimed session within your account retention and Vault storage limits (setting an earlier date shortens retention; up to the API maximum from the original claim date; rate limited per session). Requires sessions:expiration.",
     inputSchema: {
       verfiID: z.string().min(1).describe("Verfi session ID (e.g. VF-a1b2c3d4) or full proof URL"),
       expirationDate: z.string().min(1).describe("New expiration date (ISO 8601)"),
     },
-    annotations: MUTATING_NON_DESTRUCTIVE_ANNOTATIONS,
+    annotations: DESTRUCTIVE_IDEMPOTENT_ANNOTATIONS,
   },
   async ({ verfiID, expirationDate }) => {
     const { status, data } = await apiCall("PUT", `/sessions/${encodeURIComponent(verfiID)}/expiration`, {
@@ -455,10 +448,10 @@ registerVerfiTool(
 
 registerVerfiTool(
   server,
-  "verfi_add_sdk",
+  "verfi_get_sdk_snippet",
   {
     description:
-      "Get the Verfi SDK integration snippet and setup instructions for capturing consent on a web form, including optional CIPA deferred-start (autoStart=false) and replay input-masking (maskInputs=true) controls.",
+      "Generate a read-only Verfi SDK v2 HTML snippet and setup instructions for capturing consent on a web form, with optional CIPA deferred-start (autoStart=false) and input-masking (maskInputs=true) controls.",
     inputSchema: {
       publicKey: z
         .string()

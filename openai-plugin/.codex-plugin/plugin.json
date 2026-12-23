@@ -1,6 +1,6 @@
 {
   "name": "verfi",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "description": "TCPA consent verification for lead generation. Verify lead consent, pull machine-readable proof, and manage consent sessions via Verfi.",
   "author": {
     "name": "Verfi",
@@ -76,8 +76,8 @@
             {
               "description": "Generate a Verfi SDK v2 integration snippet with CIPA deferred recording and input masking.",
               "prompt": "Generate a Verfi SDK v2 installation snippet with autoStart disabled and maskInputs enabled so recording only begins after visitor consent.",
-              "tools_triggered": "verfi_add_sdk",
-              "expected_behavior": "Calls verfi_add_sdk with autoStart: false and maskInputs: true and returns the script snippet plus window.Verfi?.start() consent-gate instructions."
+              "tools_triggered": "verfi_get_sdk_snippet",
+              "expected_behavior": "Calls verfi_get_sdk_snippet with autoStart: false and maskInputs: true and returns the script snippet plus window.Verfi?.start() consent-gate instructions."
             }
           ],
           "negative": [
@@ -99,7 +99,7 @@
         "commerce_description": "This plugin does not process payments or checkouts inside ChatGPT. Claiming a consent session deducts from the authenticated customer's existing Verfi account balance or subscription plan configured in app.verfi.io."
       },
       "publication": {
-        "release_notes": "Initial public submission of the Verfi plugin (v1.2.3) connecting ChatGPT and Codex to Verfi's hosted Streamable HTTP MCP server (https://mcp.verfi.io/mcp) with Clerk OAuth 2.1 (PKCE + DCR) and 9 TCPA consent verification and session management tools."
+        "release_notes": "Initial public submission of the Verfi plugin (v1.2.4) connecting ChatGPT and Codex to Verfi's hosted Streamable HTTP MCP server (https://mcp.verfi.io/mcp) with Clerk OAuth 2.1 (PKCE + DCR) and 9 TCPA consent verification and session management tools."
       }
     }
   }
