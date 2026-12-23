@@ -122,7 +122,10 @@ Full API reference: see [references/api-reference.md](references/api-reference.m
 
 ### Hosted Remote MCP (ChatGPT, Codex, and OAuth 2.1 Clients)
 
-Connect directly to Verfi's hosted Streamable HTTP MCP server with OAuth 2.1:
+Connect directly to Verfi's hosted Streamable HTTP MCP server (`https://mcp.verfi.io/mcp`, OAuth 2.1):
+
+- **ChatGPT / Claude Desktop (Connectors UI):** Add remote MCP URL `https://mcp.verfi.io/mcp` in Plugins / Connectors settings.
+- **Claude Code, Cursor, Windsurf (JSON):**
 
 ```json
 {
@@ -135,19 +138,42 @@ Connect directly to Verfi's hosted Streamable HTTP MCP server with OAuth 2.1:
 }
 ```
 
-### Local Stdio MCP (Claude Desktop, Cursor, Windsurf)
+- **VS Code (`.vscode/mcp.json`):**
+
+```json
+{
+  "servers": {
+    "verfi": {
+      "type": "http",
+      "url": "https://mcp.verfi.io/mcp"
+    }
+  }
+}
+```
+
+- **Codex CLI (`~/.codex/config.toml`):**
+
+```toml
+[mcp_servers.verfi]
+url = "https://mcp.verfi.io/mcp"
+```
+
+Then run `codex mcp login verfi` to complete OAuth 2.1 authorization.
+
+- **Claude Desktop (`claude_desktop_config.json`) or stdio-only clients:**
 
 ```json
 {
   "mcpServers": {
     "verfi": {
       "command": "npx",
-      "args": ["-y", "@verfi/mcp-server"],
-      "env": { "VERFI_API_KEY": "sk_..." }
+      "args": ["-y", "mcp-remote", "https://mcp.verfi.io/mcp"]
     }
   }
 }
 ```
+
+For headless or server-to-server automation without OAuth, call the Verfi Tenant REST API directly with `Authorization: Bearer sk_...` or use `@verfi/sdk`.
 
 ## OpenAPI Spec
 

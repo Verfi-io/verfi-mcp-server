@@ -18,18 +18,31 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-          cache: npm
-      - run: npm ci
       - run: npm test
-      - run: npm pack --dry-run
-      - name: Remind to bump package version when runtime or plugin changes
+      - run: npm run build:openai-plugin
+      - name: Validate server.json with mcp-publisher
+        if: matrix.node == 22
+        env:
+          MCP_PUBLISHER_VERSION: v1.8.37
+        run: |
+          set -euo pipefail
+          OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
+          ARCH="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+          ARCHIVE="mcp-publisher_${OS}_${ARCH}.tar.gz"
+          URL="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}/${ARCHIVE}"
+          curl --fail --location --silent --show-error --output "${ARCHIVE}" "${URL}"
+          tar -xzf "${ARCHIVE}"
+          chmod +x ./mcp-publisher
+          ./mcp-publisher validate server.json
+          rm -f "${ARCHIVE}" ./mcp-publisher
+      - name: Remind to bump version when manifests or skills change
         if: github.event_name == 'pull_request' && matrix.node == 22
         run: |
           BASE_REF="origin/${GITHUB_BASE_REF:-main}"
-          if git diff --name-only "${BASE_REF}...HEAD" -- src/ plugin/ | grep -q .; then
-            BASE_VER="$(git show "${BASE_REF}:package.json" | node -e "console.log(JSON.parse(require('fs').readFileSync(0,'utf8')).version)")"
-            HEAD_VER="$(node -p "require('./package.json').version")"
+          if git diff --name-only "${BASE_REF}...HEAD" -- server.json plugin/ openai-plugin/ | grep -q .; then
+            BASE_VER="$(git show "${BASE_REF}:server.json" | node -e "console.log(JSON.parse(require('fs').readFileSync(0,'utf8')).version)")"
+            HEAD_VER="$(node -p "require('./server.json').version")"
             if [ "${BASE_VER}" = "${HEAD_VER}" ]; then
-              echo "::warning::src/ or plugin/ changed without bumping package.json (${HEAD_VER}). Bump package.json, package-lock.json, and server.json (plus plugin/plugin.json for skill updates) if you want publish.yml to release a new npm & MCP Registry version on merge."
+              echo "::warning::Manifests or skills changed without bumping server.json (${HEAD_VER}). Bump server.json & package.json if you want publish.yml to release a new MCP Registry version on merge."
             fi
           fi

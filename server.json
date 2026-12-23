@@ -14,39 +14,11 @@
     "url": "https://github.com/Verfi-io/verfi-mcp-server",
     "source": "github"
   },
-  "version": "0.4.2",
+  "version": "0.5.0",
   "remotes": [
     {
       "type": "streamable-http",
       "url": "https://mcp.verfi.io/mcp"
-    }
-  ],
-  "packages": [
-    {
-      "registryType": "npm",
-      "identifier": "@verfi/mcp-server",
-      "version": "0.4.2",
-      "runtimeHint": "npx",
-      "transport": {
-        "type": "stdio"
-      },
-      "environmentVariables": [
-        {
-          "name": "VERFI_API_KEY",
-          "description": "Verfi secret API key (sk_...) from your Verfi dashboard.",
-          "isRequired": true,
-          "isSecret": true,
-          "format": "string"
-        },
-        {
-          "name": "VERFI_API_URL",
-          "description": "Optional override for the Verfi Tenant API base URL (defaults to production).",
-          "isRequired": false,
-          "isSecret": false,
-          "default": "https://api.verfi.io/tenant/v1",
-          "format": "string"
-        }
-      ]
     }
   ]
 }
