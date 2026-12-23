@@ -95,7 +95,7 @@ Use an explicitly selected test environment/account and fresh controlled session
 
 ## Optional MCP tools
 
-Direct REST is sufficient; installing MCP is not required to build an integration. Inspect `tools/list` on your installed server before relying on capabilities. Updated source exposes `verfi_claim_session` gates and `idempotencyKey` plus `verfi_get_claim_status`; older published packages may not. Until the updated npm release is installed, use REST or build this repository's source and run `node /absolute/path/dist/index.js`. `verfi_search_session` performs PII lookup. `verfi_verify_consent` summarizes proof fields; it is not a claim, a combined PII acceptance decision, or a guarantee of legal compliance.
+Direct REST is sufficient; installing MCP is not required to build an integration. When using MCP, connect to Verfi's hosted Streamable HTTP server at `https://mcp.verfi.io/mcp` (OAuth 2.1), which always exposes the full current toolset (`verfi_claim_session` with buyer gates and `idempotencyKey`, `verfi_get_claim_status`, `verfi_search_session`, `verfi_verify_consent`, `verfi_get_proof`, `verfi_unclaim_session`, `verfi_list_sessions`, `verfi_update_expiration`, and `verfi_get_sdk_snippet`). `verfi_verify_consent` summarizes proof fields; it is not a claim, a combined PII acceptance decision, or a guarantee of legal compliance.
 
 ## Other session operations
 
