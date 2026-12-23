@@ -145,6 +145,8 @@ Connect directly to Verfi's hosted Streamable HTTP MCP server (`https://mcp.verf
 url = "https://mcp.verfi.io/mcp"
 ```
 
+Then run `codex mcp login verfi` to complete OAuth 2.1 authorization.
+
 - **Claude Desktop (`claude_desktop_config.json`) or stdio-only clients:**
 
 ```json
