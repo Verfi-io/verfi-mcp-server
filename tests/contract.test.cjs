@@ -46,16 +46,14 @@ test('compiled MCP preserves buyer gates, annotations, native proof, hashes, ide
     assert.ok(byName.verfi_get_claim_status);
 
     // OpenAI/MCP safety annotations
-    for (const readOnly of ['verfi_search_session', 'verfi_get_proof', 'verfi_verify_consent', 'verfi_get_claim_status', 'verfi_list_sessions', 'verfi_add_sdk']) {
+    for (const readOnly of ['verfi_search_session', 'verfi_get_proof', 'verfi_verify_consent', 'verfi_get_claim_status', 'verfi_list_sessions', 'verfi_get_sdk_snippet']) {
       assert.equal(byName[readOnly].annotations?.readOnlyHint, true, `${readOnly} readOnlyHint`);
       assert.equal(byName[readOnly].annotations?.destructiveHint, false, `${readOnly} destructiveHint`);
     }
-    for (const destructive of ['verfi_claim_session', 'verfi_unclaim_session']) {
+    for (const destructive of ['verfi_claim_session', 'verfi_unclaim_session', 'verfi_update_expiration']) {
       assert.equal(byName[destructive].annotations?.readOnlyHint, false, `${destructive} readOnlyHint`);
       assert.equal(byName[destructive].annotations?.destructiveHint, true, `${destructive} destructiveHint`);
     }
-    assert.equal(byName.verfi_update_expiration.annotations?.readOnlyHint, false);
-    assert.equal(byName.verfi_update_expiration.annotations?.destructiveHint, false);
 
     // Claim with full buyer gates including requireDisclosedEntity & rejectPartnerLinks
     const args = {
@@ -202,13 +200,13 @@ test('compiled MCP preserves buyer gates, annotations, native proof, hashes, ide
     await client.callTool({ name: 'verfi_search_session', arguments: { verfiID: args.verfiID, email: hash } });
     assert.equal(requests.at(-1).url, `/tenant/v1/sessions/${args.verfiID}?email=${hash}`);
 
-    const sdk = await client.callTool({ name: 'verfi_add_sdk', arguments: { publicKey: 'pk_fixture' } });
+    const sdk = await client.callTool({ name: 'verfi_get_sdk_snippet', arguments: { publicKey: 'pk_fixture' } });
     const defaultSdk = JSON.parse(sdk.content[0].text);
     assert.match(defaultSdk.snippet, /v2\/index.js\?field=verfiProof&apiKey=pk_fixture&verticals=auto_insurance/);
     assert.equal(defaultSdk.deferred_start_snippet, undefined);
     assert.equal(defaultSdk.recording_disclosure_url, 'https://verfi.io/docs/integration-guide#recording-disclosure');
 
-    const cipaSdk = await client.callTool({ name: 'verfi_add_sdk', arguments: { publicKey: 'pk_fixture', autoStart: false, maskInputs: true } });
+    const cipaSdk = await client.callTool({ name: 'verfi_get_sdk_snippet', arguments: { publicKey: 'pk_fixture', autoStart: false, maskInputs: true } });
     const cipaPayload = JSON.parse(cipaSdk.content[0].text);
     assert.match(cipaPayload.snippet, /<script id="verfi-sdk" async src="https:\/\/sdk\.verfi\.io\/v2\/index\.js\?field=verfiProof&apiKey=pk_fixture&verticals=auto_insurance&autoStart=false&maskInputs=true"><\/script>/);
     assert.match(cipaPayload.deferred_start_snippet, /Replace myCmp with your site's CMP/);

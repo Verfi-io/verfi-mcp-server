@@ -14,7 +14,7 @@ MCP server for [Verfi](https://verfi.io) — TCPA consent verification tools for
 | `verfi_unclaim_session` | Release a claimed session. |
 | `verfi_list_sessions` | List your claimed sessions (paginated). |
 | `verfi_update_expiration` | Update a claimed session's expiration date. |
-| `verfi_add_sdk` | Get SDK integration snippet and setup instructions. |
+| `verfi_get_sdk_snippet` | Generate a read-only SDK v2 HTML snippet and setup instructions. |
 
 ## Setup
 
