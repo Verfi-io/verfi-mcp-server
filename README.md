@@ -20,9 +20,10 @@ Verfi's managed Streamable HTTP MCP server runs at **`https://mcp.verfi.io/mcp`*
 
 ## Setup
 
-### Hosted Remote MCP (ChatGPT, Codex, Claude, Cursor, Windsurf, VS Code)
+### Hosted Remote MCP (`https://mcp.verfi.io/mcp`, OAuth 2.1)
 
-Connect directly to Verfi's hosted Streamable HTTP MCP endpoint and sign in with OAuth 2.1:
+- **ChatGPT & Claude Desktop (Connectors UI):** Add Verfi from the plugin/connector directory or configure the remote MCP server URL `https://mcp.verfi.io/mcp`.
+- **Claude Code, Cursor, Windsurf, VS Code (JSON):**
 
 ```json
 {
@@ -35,10 +36,24 @@ Connect directly to Verfi's hosted Streamable HTTP MCP endpoint and sign in with
 }
 ```
 
-For legacy stdio-only MCP clients, bridge to the hosted endpoint with:
+- **Standalone Codex CLI (`~/.codex/config.toml`):**
 
-```bash
-npx mcp-remote https://mcp.verfi.io/mcp
+```toml
+[mcp_servers.verfi]
+url = "https://mcp.verfi.io/mcp"
+```
+
+- **Claude Desktop (`claude_desktop_config.json`) & stdio-only MCP clients:**
+
+```json
+{
+  "mcpServers": {
+    "verfi": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://mcp.verfi.io/mcp"]
+    }
+  }
+}
 ```
 
 > **Legacy `@verfi/mcp-server` npm package:** Versions `<=0.4.2` of the local stdio npm package are deprecated in favor of the managed remote MCP server at `https://mcp.verfi.io/mcp`. For headless or server-to-server automation using an `sk_...` API key, call the Verfi Tenant REST API directly or use [`@verfi/sdk`](https://www.npmjs.com/package/@verfi/sdk).
