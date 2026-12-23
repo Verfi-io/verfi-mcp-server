@@ -1,6 +1,6 @@
 {
   "name": "verfi",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "TCPA consent verification for lead generation. Verify lead consent, pull machine-readable proof, and manage consent sessions via Verfi.",
   "author": {
     "name": "Verfi",
@@ -43,5 +43,64 @@
     "brandColor": "#0F172A",
     "composerIcon": "./assets/icon.png",
     "logo": "./assets/icon.png"
+  },
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Verify TCPA consent, DOM disclosure verification, and PII hash binding for a claimed lead session.",
+              "prompt": "Verify TCPA consent for Verfi session VF-85039f36 and check whether the email hash f1fb8ab5af0a4823bd364a7bfd67c42675aaf500bccbdc658a47072ecca76c20 matches the recorded lead.",
+              "tools_triggered": "verfi_verify_consent",
+              "expected_behavior": "Calls verfi_verify_consent for VF-85039f36 with the SHA-256 email hash and reports consent_valid: true, one_to_one_consent: true, disclosure_verified_against_dom: true, pii_binding.email_match: true, and the session expiration date."
+            },
+            {
+              "description": "List claimed consent sessions for the connected account and retrieve full machine-readable proof and shareable proof link.",
+              "prompt": "List my claimed Verfi consent sessions and pull the full machine-readable proof and shareable proof link for VF-85039f36.",
+              "tools_triggered": "verfi_list_sessions, verfi_get_proof",
+              "expected_behavior": "Lists claimed sessions including VF-85039f36 via verfi_list_sessions, then fetches the full structured consent proof and shareable proof.verfi.io link for VF-85039f36 via verfi_get_proof."
+            },
+            {
+              "description": "Check claim availability for an unclaimed session, claim it with 1:1 buyer gates after user confirmation, and release the claim.",
+              "prompt": "Check the claim status of Verfi session VF-ec9e1f66. If it is claimable, claim it for Verfi Demo Brand with rejectPartnerLinks enabled and requireRecording enabled, then release the claim afterward.",
+              "tools_triggered": "verfi_get_claim_status, verfi_claim_session, verfi_unclaim_session",
+              "expected_behavior": "Checks VF-ec9e1f66 via verfi_get_claim_status (showing status recorded and claimable), asks for confirmation before claiming, claims the session for Verfi Demo Brand via verfi_claim_session, and releases it back via verfi_unclaim_session after confirmation."
+            },
+            {
+              "description": "Extend the retention expiration date of a claimed consent session.",
+              "prompt": "Extend the expiration date of my claimed Verfi session VF-85039f36 to 2030-12-31T00:00:00Z.",
+              "tools_triggered": "verfi_update_expiration",
+              "expected_behavior": "Calls verfi_update_expiration on VF-85039f36 with expirationDate 2030-12-31T00:00:00Z and confirms the updated retention expiration timestamp."
+            },
+            {
+              "description": "Generate a Verfi SDK v2 integration snippet with CIPA deferred recording and input masking.",
+              "prompt": "Generate a Verfi SDK v2 installation snippet with autoStart disabled and maskInputs enabled so recording only begins after visitor consent.",
+              "tools_triggered": "verfi_add_sdk",
+              "expected_behavior": "Calls verfi_add_sdk with autoStart: false and maskInputs: true and returns the script snippet plus window.Verfi?.start() consent-gate instructions."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Do not invoke Verfi tools for general TCPA regulatory questions that do not reference a Verfi session or account. The assistant should answer directly without calling Verfi.",
+              "prompt": "What is the FCC's TCPA one-to-one consent rule and how does it affect telemarketing calls?"
+            },
+            {
+              "description": "Do not invoke Verfi tools when asked to place outbound calls or send SMS messages. Verfi verifies and manages consent records only and does not dial or message consumers; the assistant should clarify this without calling Verfi.",
+              "prompt": "Send an SMS text message to +15550199999 confirming their insurance quote appointment."
+            },
+            {
+              "description": "Do not invoke Verfi tools for a third-party consent vendor token (such as a TrustedForm certificate URL) that is not a Verfi session ID. The assistant should explain that Verfi only verifies Verfi sessions (VF-...) without calling Verfi.",
+              "prompt": "Verify this TrustedForm certificate URL: https://cert.trustedform.com/0123456789abcdef0123456789abcdef01234567"
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not process payments or checkouts inside ChatGPT. Claiming a consent session deducts from the authenticated customer's existing Verfi account balance or subscription plan configured in app.verfi.io."
+      },
+      "publication": {
+        "release_notes": "Initial public submission of the Verfi plugin (v1.2.3) connecting ChatGPT and Codex to Verfi's hosted Streamable HTTP MCP server (https://mcp.verfi.io/mcp) with Clerk OAuth 2.1 (PKCE + DCR) and 9 TCPA consent verification and session management tools."
+      }
+    }
   }
 }

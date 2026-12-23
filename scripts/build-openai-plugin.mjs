@@ -51,6 +51,15 @@ if (!manifest.interface?.shortDescription || manifest.interface.shortDescription
 if (!manifest.interface?.supportURL?.startsWith("https://")) {
   throw new Error("interface.supportURL must be an HTTPS URL");
 }
+const reviewTestCases = manifest.extensions?.["com.openai"]?.review?.test_cases;
+if (
+  !Array.isArray(reviewTestCases?.positive) ||
+  reviewTestCases.positive.length !== 5 ||
+  !Array.isArray(reviewTestCases?.negative) ||
+  reviewTestCases.negative.length !== 3
+) {
+  throw new Error("extensions['com.openai'].review.test_cases must declare 5 positive and 3 negative test cases");
+}
 if ("$schema" in mcp) {
   throw new Error(".mcp.json must not include top-level $schema for OpenAI Plugin Directory");
 }
