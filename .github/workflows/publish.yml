@@ -1,4 +1,4 @@
-name: Publish npm & MCP Registry
+name: Publish MCP Registry
 
 on:
   push:
@@ -6,12 +6,11 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: publish-mcp-server
+  group: publish-mcp-registry
   cancel-in-progress: false
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   publish:
@@ -22,51 +21,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
-      - name: Check npm version state
-        id: check
+      - name: Verify contract tests & OpenAI plugin build
         run: |
-          set -euo pipefail
-          VERSION="$(node -p "require('./package.json').version")"
-          PKG="$(node -p "require('./package.json').name")"
-          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "package=${PKG}" >> "$GITHUB_OUTPUT"
-          if PUBLISHED="$(npm view "${PKG}@${VERSION}" version 2>/dev/null)" && [ "${PUBLISHED}" = "${VERSION}" ]; then
-            echo "npm_exists=true" >> "$GITHUB_OUTPUT"
-            echo "${PKG}@${VERSION} is already published on npm."
-          else
-            echo "npm_exists=false" >> "$GITHUB_OUTPUT"
-            echo "${PKG}@${VERSION} is not yet published on npm."
-          fi
-
-      - name: Install, build, and verify contract tests
-        if: steps.check.outputs.npm_exists == 'false'
-        run: |
-          npm ci
           npm test
-          npm pack --dry-run
-
-      - name: Publish to npm
-        id: npm_publish
-        if: steps.check.outputs.npm_exists == 'false'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          set -euo pipefail
-          # Supports npm Trusted Publishing (OIDC via id-token: write) when NPM_TOKEN is unset,
-          # or granular/automation token auth when NPM_TOKEN is configured.
-          if [ -n "${NODE_AUTH_TOKEN}" ]; then
-            NPMRC_PATH="$(mktemp)"
-            trap 'rm -f "${NPMRC_PATH}"' EXIT
-            chmod 600 "${NPMRC_PATH}"
-            printf '//registry.npmjs.org/:_authToken=%s\n' "${NODE_AUTH_TOKEN}" > "${NPMRC_PATH}"
-            export NPM_CONFIG_USERCONFIG="${NPMRC_PATH}"
-          else
-            unset NODE_AUTH_TOKEN NPM_CONFIG_USERCONFIG
-            npm install -g npm@11.21.3
-          fi
-          npm publish --access public --provenance --registry https://registry.npmjs.org
+          npm run build:openai-plugin
 
       - name: Publish to official MCP Registry (when MCP_REGISTRY_PRIVATE_KEY is set)
         env:
@@ -79,7 +38,7 @@ jobs:
             exit 0
           fi
 
-          VERSION="${{ steps.check.outputs.version }}"
+          VERSION="$(node -p "require('./server.json').version")"
           MCP_NAME="$(node -p "require('./server.json').name")"
           ENCODED_NAME="$(node -p "encodeURIComponent(require('./server.json').name)")"
           STATUS="$(curl -s -o /dev/null -w '%{http_code}' "https://registry.modelcontextprotocol.io/v0.1/servers/${ENCODED_NAME}/versions/${VERSION}")"
