@@ -21,52 +21,56 @@ Verfi's managed Streamable HTTP MCP server runs at **`https://mcp.verfi.io/mcp`*
 
 ## Setup
 
-### Hosted Remote MCP (`https://mcp.verfi.io/mcp` or `/mcp/readonly`, OAuth 2.1)
+### Hosted Remote MCP (`https://mcp.verfi.io/mcp/readonly` or `/mcp`, OAuth 2.1)
 
-- **ChatGPT & Claude (Connectors UI):** Add remote MCP URL `https://mcp.verfi.io/mcp/readonly` for strictly read-only, zero-PII, zero-wallet-spend analytics — or `https://mcp.verfi.io/mcp` for all 10 operational tools. See [verfi.io/ai-assistant](https://verfi.io/ai-assistant) for 3-step setup instructions and example prompts.
-- **Claude Code, Cursor, Windsurf (JSON):**
+Choose the endpoint URL matching your intended access level:
+- **Read-Only Analytics (`https://mcp.verfi.io/mcp/readonly`):** Strictly read-only, zero-PII, zero-wallet-spend (`sessions:search` only, 5 tools). Recommended for analytics, ops, and leadership.
+- **Full Operational Access (`https://mcp.verfi.io/mcp`):** All 10 tools, including proof minting and billable claim/unclaim operations.
+
+- **ChatGPT & Claude (Connectors UI):** Add remote MCP URL `https://mcp.verfi.io/mcp/readonly` for strictly read-only analytics — or `https://mcp.verfi.io/mcp` for all 10 operational tools. See [verfi.io/ai-assistant](https://verfi.io/ai-assistant) for 3-step setup instructions and example prompts.
+- **Claude Code, Cursor, Windsurf (JSON — swap to `/mcp` if you need claim/proof write tools):**
 
 ```json
 {
   "mcpServers": {
     "verfi": {
       "type": "http",
-      "url": "https://mcp.verfi.io/mcp"
+      "url": "https://mcp.verfi.io/mcp/readonly"
     }
   }
 }
 ```
 
-- **VS Code (`.vscode/mcp.json`):**
+- **VS Code (`.vscode/mcp.json` — swap to `/mcp` for full operational access):**
 
 ```json
 {
   "servers": {
     "verfi": {
       "type": "http",
-      "url": "https://mcp.verfi.io/mcp"
+      "url": "https://mcp.verfi.io/mcp/readonly"
     }
   }
 }
 ```
 
-- **Standalone Codex CLI (`~/.codex/config.toml`):**
+- **Standalone Codex CLI (`~/.codex/config.toml` — swap to `/mcp` for full operational access):**
 
 ```toml
 [mcp_servers.verfi]
-url = "https://mcp.verfi.io/mcp"
+url = "https://mcp.verfi.io/mcp/readonly"
 ```
 
-Then run `codex mcp login verfi` to complete OAuth 2.1 authorization (or register and sign in in one step with `codex mcp add verfi --url https://mcp.verfi.io/mcp`).
+Then run `codex mcp login verfi` to complete OAuth 2.1 authorization (or register and sign in in one step with `codex mcp add verfi --url https://mcp.verfi.io/mcp/readonly`, or `--url https://mcp.verfi.io/mcp` for full access).
 
-- **Claude Desktop (`claude_desktop_config.json`) & stdio-only MCP clients:**
+- **Claude Desktop (`claude_desktop_config.json`) & stdio-only MCP clients (swap to `/mcp` for full operational access):**
 
 ```json
 {
   "mcpServers": {
     "verfi": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "https://mcp.verfi.io/mcp"]
+      "args": ["-y", "mcp-remote", "https://mcp.verfi.io/mcp/readonly"]
     }
   }
 }

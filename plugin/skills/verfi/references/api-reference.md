@@ -99,7 +99,7 @@ Direct REST is sufficient; installing MCP is not required to build an integratio
 
 ## Other session operations
 
-- `GET /sessions/analytics`: requires `sessions:search`; returns PII-free, bilateral-privacy-safe aggregate summaries (`days` 1–90 default 30, optional `role` `publisher`|`buyer`|`both`, optional `domain` hostname filter) covering lead quality, verified intent, per-domain rollups, web + native Meta/TikTok channels, device breakdown, disclosure health, UTC daily trends, and buyer HTTP 409 claim-gate rejections.
+- `GET /sessions/analytics`: requires `sessions:search`; returns PII-free, bilateral-privacy-safe aggregate summaries (`days` 1–90 default 7, optional `role` `all`|`publisher`|`buyer` default `all`, optional `domain` hostname filter) covering lead quality, verified intent, per-domain rollups, web + native Meta/TikTok channels, device breakdown, disclosure health, UTC daily trends, and buyer HTTP 409 claim-gate rejections.
 - `GET /sessions`: lists the authenticated tenant's claims. `page` defaults to 1, `limit` to 20 (maximum 100); `status=unclaimed` selects released claims, otherwise active claims. Response `data.sessions` separates session `status` from `claimStatus`; pagination is under `data.pagination`.
 - `GET /sessions/{verfiID}/proof`: requires `sessions:proof`; machine-readable evidence under `data`. See [proof schema](https://github.com/Verfi-io/verfi-mcp-server/blob/main/plugin/skills/verfi/references/proof-schema.md). Proof flags are evidence summaries, not the buyer's complete acceptance policy.
 - `POST /sessions/{verfiID}/unclaim`: requires `sessions:unclaim`; releases only this tenant's claim. Other active claims can continue retention. Unclaim is not an automatic refund or an audit clean-up step.
